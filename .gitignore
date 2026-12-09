@@ -1,0 +1,7 @@
+# Public repository: only the website and this file. Everything else (source code,
+# builds, settings) stays on this PC.
+/*
+!/.gitignore
+!/README.md
+!/Sito/
+!/.github/
