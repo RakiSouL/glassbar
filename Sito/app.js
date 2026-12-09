@@ -1,13 +1,26 @@
-// GlassBar site: the bar demo, the download for this PC's Windows and the release notes from GitHub.
+// GlassBar site: live glass demos, the download for this PC's Windows, release notes from GitHub.
 (function () {
   'use strict';
   var REPO = 'RakiSouL/glassbar';
+  var EASE = 'cubic-bezier(.22,.9,.25,1)';
   var $ = function (s, el) { return (el || document).querySelector(s); };
   var $$ = function (s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); };
+  // the demos are the point of the page: they always run. "Reduce motion" only stops the\r
+  // drifting backgrounds and the scroll-in effect\r
+  var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches, reduced = false;
+  function el(html) { var t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstChild; }
+
+  // run a callback only while an element is on screen
+  function whileVisible(node, on, off) {
+    if (!('IntersectionObserver' in window)) { on(); return; }
+    new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) on(); else if (off) off(); });
+    }, { threshold: .25 }).observe(node);
+  }
 
   // ------------------------------------------------------------------ icons
   var P = {
-    start: '<rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6"/><rect x="13" y="13" width="7" height="7" rx="1.6"/>',
+    start: '<rect x="4" y="4" width="7" height="7" rx="1.8"/><rect x="13" y="4" width="7" height="7" rx="1.8"/><rect x="4" y="13" width="7" height="7" rx="1.8"/><rect x="13" y="13" width="7" height="7" rx="1.8"/>',
     files: '<path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>',
     web: '<circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c2.5 2.6 2.5 13.4 0 16M12 4c-2.5 2.6-2.5 13.4 0 16"/>',
     music: '<path d="M9 17V6l10-2v11"/><circle cx="6.5" cy="17" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/>',
@@ -16,207 +29,198 @@
     photo: '<rect x="4" y="5" width="16" height="14" rx="2"/><path d="m4.5 17 5-5.5 4 4 2.5-2.5 3.5 4"/><circle cx="15.5" cy="9" r="1.4"/>',
     game: '<path d="M7 9h10a4 4 0 0 1 4 4.5l-.4 2.4a2 2 0 0 1-3.5.9L15.5 15h-7l-1.6 1.8a2 2 0 0 1-3.5-.9L3 13.5A4 4 0 0 1 7 9z"/><path d="M8 11.5v3M6.5 13h3"/>',
     mail: '<rect x="3.5" y="6" width="17" height="12" rx="2"/><path d="m4 7 8 6 8-6"/>',
-    calc: '<rect x="6" y="3.5" width="12" height="17" rx="2"/><path d="M9 7.5h6M9 12h.01M12 12h.01M15 12h.01M9 15.5h.01M12 15.5h.01M15 15.5h.01"/>',
     gear: '<circle cx="12" cy="12" r="3"/><path d="M12 3.5v2.5M12 18v2.5M3.5 12H6M18 12h2.5M6 6l1.8 1.8M16.2 16.2 18 18M6 18l1.8-1.8M16.2 7.8 18 6"/>',
+    calc: '<rect x="6" y="3.5" width="12" height="17" rx="2"/><path d="M9 7.5h6M9 12h.01M12 12h.01M15 12h.01M9 15.5h.01M12 15.5h.01M15 15.5h.01"/>',
     net: '<rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M9 20h6M12 16v4"/>',
     vol: '<path d="M4.5 9.5h3L12 6v12l-4.5-3.5h-3z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 7a7 7 0 0 1 0 10"/>',
-    mute: '<path d="M4.5 9.5h3L12 6v12l-4.5-3.5h-3z"/><path d="m16 10 4 4M20 10l-4 4"/>',
     bell: '<path d="M7 16V11a5 5 0 0 1 10 0v5l1.5 2h-13z"/><path d="M10.5 20.5a1.6 1.6 0 0 0 3 0"/>',
     play: '<path d="M9 7v10l8-5z"/>',
     pause: '<path d="M9 7v10M15 7v10"/>'
   };
-  function svg(name) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + P[name] + '</svg>'; }
-
+  function svg(n) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + P[n] + '</svg>'; }
   var APPS = [
-    { id: 'files', name: 'File', color: '#d99a2b', run: true },
-    { id: 'web', name: 'Browser', color: '#3577e8', run: true },
-    { id: 'music', name: 'Musica', color: '#e0475a' },
-    { id: 'chat', name: 'Chat', color: '#5b5fe0', run: true },
-    { id: 'code', name: 'Editor', color: '#1f9b6a' },
-    { id: 'photo', name: 'Foto', color: '#d25b9e' }
+    { id: 'files', name: 'File', c: 'linear-gradient(140deg,#ffc94d,#ff8a1f)', run: 1 },
+    { id: 'web', name: 'Browser', c: 'linear-gradient(140deg,#4dc3ff,#2b5cff)', run: 1 },
+    { id: 'music', name: 'Musica', c: 'linear-gradient(140deg,#ff6b8b,#e0245e)' },
+    { id: 'chat', name: 'Chat', c: 'linear-gradient(140deg,#a07bff,#5b3dff)', run: 1 },
+    { id: 'code', name: 'Editor', c: 'linear-gradient(140deg,#3dffb0,#0f9b74)' },
+    { id: 'photo', name: 'Foto', c: 'linear-gradient(140deg,#ff9ee0,#d63db8)' },
+    { id: 'game', name: 'Giochi', c: 'linear-gradient(140deg,#7bffea,#2a8cff)' },
+    { id: 'mail', name: 'Posta', c: 'linear-gradient(140deg,#5fd0ff,#1e7bd6)' },
+    { id: 'gear', name: 'Impostazioni', c: 'linear-gradient(140deg,#9aa6c0,#4d5873)' }
   ];
-  var MORE = [
-    { id: 'game', name: 'Giochi', color: '#7a54d8' },
-    { id: 'mail', name: 'Posta', color: '#2f8fd0' },
-    { id: 'calc', name: 'Calcolatrice', color: '#5c6474' },
-    { id: 'gear', name: 'Impostazioni', color: '#4d5566' }
-  ];
+  function appIcon(a) { return '<span class="app-ic" style="background:' + a.c + '">' + svg(a.id) + '</span>'; }
 
-  // ------------------------------------------------------------------ the bar
-  var desk = $('#desk');
-  if (!desk) return;
-  var bar = $('#bar'), dock = $('#dock');
-  var playing = true;
-
-  function el(html) { var t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstChild; }
-  function pill() { return el('<div class="pill"></div>'); }
-
-  function iconButton(name, label, cls) {
-    var b = el('<button type="button" class="ib ' + (cls || '') + '" title="' + label + '" aria-label="' + label + '">' + svg(name) + '</button>');
-    return b;
-  }
-  function appButton(a) {
-    var b = el('<button type="button" class="ib' + (a.run ? ' run' : '') + '" title="' + a.name + '" aria-label="' + a.name + '"><span class="app-ic" style="background:' + a.color + '">' + svg(a.id) + '</span></button>');
-    b.addEventListener('click', function () { b.classList.add('run'); b.classList.toggle('open'); });
-    return b;
-  }
-  function startPill() {
-    var p = pill();
-    var b = iconButton('start', 'Start');
-    b.addEventListener('click', function (e) { e.stopPropagation(); toggleCard('start-card', b); });
-    p.appendChild(b);
-    return p;
-  }
-  function appsPill(withStart) {
-    var p = pill();
-    if (withStart) {
-      var s = iconButton('start', 'Start');
-      s.addEventListener('click', function (e) { e.stopPropagation(); toggleCard('start-card', s); });
-      p.appendChild(s);
-    }
-    APPS.forEach(function (a) { p.appendChild(appButton(a)); });
-    return p;
-  }
-  function trayPill() {
-    var p = pill();
-    p.appendChild(iconButton('net', 'Rete: connesso'));
-    var v = iconButton('vol', 'Volume');
-    v.id = 'vol-btn';
-    v.addEventListener('click', function (e) { e.stopPropagation(); toggleCard('vol-card', v); });
-    p.appendChild(v);
-    return p;
-  }
-  function clockPill() {
-    var p = pill();
-    var c = el('<button type="button" class="clock" aria-label="Data e ora"><b class="t"></b><span class="d"></span></button>');
-    p.appendChild(c);
-    return p;
-  }
-  function bellPill() {
-    var p = pill();
-    p.appendChild(iconButton('bell', 'Notifiche'));
-    return p;
-  }
-  function musicPill() {
-    var p = pill();
-    var b = iconButton(playing ? 'pause' : 'play', playing ? 'Pausa' : 'Riproduci');
-    b.addEventListener('click', function () {
-      playing = !playing;
-      b.innerHTML = svg(playing ? 'pause' : 'play');
-      b.title = playing ? 'Pausa' : 'Riproduci';
-    });
-    p.appendChild(el('<span class="app-ic" style="background:#e0475a;margin:0 6px 0 4px">' + svg('music') + '</span>'));
-    p.appendChild(b);
-    return p;
-  }
-
+  // ------------------------------------------------------------------ a live GlassBar
   var LAYOUTS = {
-    win11: { start: [musicPill], mid: [function () { return appsPill(true); }], end: [trayPill, clockPill, bellPill] },
-    win10: { start: [startPill, function () { return appsPill(false); }], mid: [], end: [musicPill, trayPill, clockPill, bellPill] },
-    macos: { start: [startPill], mid: [], end: [trayPill, clockPill, bellPill], dock: true },
-    gnome: { start: [startPill], mid: [clockPill], end: [trayPill, bellPill], dock: true }
+    win11: { name: 'Windows 11', start: ['music'], mid: ['start', 'apps'], end: ['tray', 'clock', 'bell'] },
+    win10: { name: 'Windows 10', start: ['start', 'apps'], mid: [], end: ['music', 'tray', 'clock', 'bell'] },
+    macos: { name: 'macOS', top: true, start: ['start'], mid: [], end: ['tray', 'clock', 'bell'], dock: ['apps'] },
+    gnome: { name: 'GNOME', top: true, start: ['start'], mid: ['clock'], end: ['tray', 'bell'], dock: ['apps'] },
+    mine: { name: 'La tua', top: true, start: ['music'], mid: ['clock'], end: ['tray', 'bell'], dock: ['start', 'apps'] }
   };
 
-  function build() {
-    var l = LAYOUTS[desk.dataset.layout] || LAYOUTS.win11;
-    ['start', 'mid', 'end'].forEach(function (z) {
-      var zone = $('.z-' + z, bar);
-      zone.innerHTML = '';
-      l[z].forEach(function (make, i) {
-        var p = make();
-        p.style.animationDelay = (i * 60 + (z === 'mid' ? 40 : z === 'end' ? 80 : 0)) + 'ms';
-        zone.appendChild(p);
+  function Bar(desk, opts) {
+    opts = opts || {};
+    var bar = $('[data-bar]', desk);
+    bar.innerHTML = '<div class="zone z-start"></div><div class="zone z-mid"></div><div class="zone z-end"></div>';
+    var dock = el('<div class="gb dock" hidden><div class="zone z-mid"></div></div>');
+    desk.appendChild(dock);
+    var pills = {};
+    function pill(key, html) { var p = el('<div class="pill" data-k="' + key + '">' + html + '</div>'); pills[key] = p; return p; }
+
+    pill('start', '<button type="button" class="ib" aria-label="Start">' + svg('start') + '</button>');
+    var apps = pill('apps', '');
+    APPS.slice(0, opts.apps || 6).forEach(function (a) {
+      var b = el('<button type="button" class="ib' + (a.run ? ' run' : '') + '" aria-label="' + a.name + '">' + appIcon(a) + '</button>');
+      b.addEventListener('click', function (e) {
+        b.classList.add('run'); b.classList.toggle('open');
+        if (!reduced) b.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-9px)' }, { transform: 'translateY(0)' }, { transform: 'translateY(-4px)' }, { transform: 'translateY(0)' }], { duration: 650, easing: 'ease-out' });
+        e.stopPropagation();
       });
+      apps.appendChild(b);
     });
-    var dz = $('.z-mid', dock);
-    dz.innerHTML = '';
-    if (l.dock) {
-      var p = pill();
-      APPS.concat(MORE.slice(0, 2)).forEach(function (a) { p.appendChild(appButton(a)); });
-      dz.appendChild(p);
-    }
+    pill('music', '<span class="app-ic" style="background:' + APPS[2].c + ';margin:0 4px">' + svg('music') + '</span><button type="button" class="ib" aria-label="Pausa">' + svg('pause') + '</button>');
+    var mb = $('button', pills.music), playing = true;
+    mb.addEventListener('click', function (e) { e.stopPropagation(); playing = !playing; mb.innerHTML = svg(playing ? 'pause' : 'play'); });
+    pill('tray', '<button type="button" class="ib" aria-label="Rete">' + svg('net') + '</button><button type="button" class="ib" data-vol aria-label="Volume">' + svg('vol') + '</button>');
+    pill('clock', '<button type="button" class="clock" aria-label="Data e ora"><b class="t"></b><span class="d"></span></button>');
+    pill('bell', '<button type="button" class="ib" aria-label="Notifiche">' + svg('bell') + '</button>');
     tick();
-    closeCards();
+
+    var current = null;
+    function set(name, animate) {
+      var L = LAYOUTS[name];
+      current = name;
+      var first = {};
+      if (animate && !reduced) Object.keys(pills).forEach(function (k) { if (pills[k].isConnected) first[k] = pills[k].getBoundingClientRect(); });
+      Object.keys(pills).forEach(function (k) { pills[k].remove(); });
+      bar.classList.toggle('top', !!L.top);
+      ['start', 'mid', 'end'].forEach(function (z) { L[z].forEach(function (k) { $('.z-' + z, bar).appendChild(pills[k]); }); });
+      dock.hidden = !L.dock;
+      (L.dock || []).forEach(function (k) { $('.zone', dock).appendChild(pills[k]); });
+      var i = 0;
+      Object.keys(pills).forEach(function (k) {
+        var p = pills[k];
+        if (!p.isConnected) return;
+        p.classList.remove('enter');
+        if (reduced) return;
+        var f = first[k];
+        if (!animate || !f) {
+          p.style.animationDelay = (i++ * 70) + 'ms';
+          void p.offsetWidth; p.classList.add('enter');
+          return;
+        }
+        // FLIP: from where it was to where it is now, through the glass
+        var l = p.getBoundingClientRect();
+        p.animate([
+          { transform: 'translate(' + (f.left - l.left) + 'px,' + (f.top - l.top) + 'px) scale(' + (f.width / l.width) + ',' + (f.height / l.height) + ')', transformOrigin: '0 0' },
+          { transform: 'none', transformOrigin: '0 0' }
+        ], { duration: 750, easing: EASE });
+      });
+      if (opts.onLayout) opts.onLayout(L);
+    }
+    return { set: set, pills: pills, get layout() { return current; } };
   }
 
-  // the demo clock shows the visitor's real time
+  // every clock shows the visitor's real time
   function tick() {
     var now = new Date();
     var t = now.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
     var d = now.toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric' });
-    $$('.clock', desk).forEach(function (c) { $('.t', c).textContent = t; $('.d', c).textContent = d; });
+    $$('.clock').forEach(function (c) { $('.t', c).textContent = t; $('.d', c).textContent = d; });
+    var tc = $('#topclock'); if (tc) tc.textContent = t;
   }
-  setInterval(tick, 15000);
+  setInterval(tick, 10000);
 
-  // ------------------------------------------------------------------ cards
-  var tiles = $('#tiles');
-  APPS.concat(MORE).slice(0, 8).forEach(function (a) {
-    var t = el('<button type="button" class="tile" data-name="' + a.name.toLowerCase() + '"><span class="app-ic" style="background:' + a.color + '">' + svg(a.id) + '</span><span>' + a.name + '</span></button>');
-    t.addEventListener('click', closeCards);
-    tiles.appendChild(t);
-  });
-  var none = el('<p class="none" hidden>Nessun risultato. Nell\'app vera cerca anche impostazioni e comandi.</p>');
-  tiles.appendChild(none);
-  $('#start-search').addEventListener('input', function (e) {
-    var q = e.target.value.trim().toLowerCase(), shown = 0;
-    $$('.tile', tiles).forEach(function (t) {
-      var ok = !q || t.dataset.name.indexOf(q) >= 0;
-      t.hidden = !ok;
-      if (ok) shown++;
+  // ------------------------------------------------------------------ shared: Start and volume content
+  function buildStart(box, search) {
+    var tiles = [];
+    APPS.forEach(function (a) {
+      var t = el('<button type="button" class="tile">' + appIcon(a) + '<span>' + a.name + '</span></button>');
+      t.dataset.name = a.name.toLowerCase();
+      box.appendChild(t); tiles.push(t);
     });
-    none.hidden = shown > 0;
-  });
-
-  $$('.vol-row').forEach(function (row) {
-    var r = $('input', row), o = $('output', row);
-    r.addEventListener('input', function () {
-      o.textContent = r.value;
-      if (r.id === 'vol-main') {
-        var b = $('#vol-btn');
-        if (b) b.innerHTML = svg(+r.value === 0 ? 'mute' : 'vol');
-      }
-    });
-  });
-
-  var openCard = null;
-  function closeCards() {
-    $$('.card', desk).forEach(function (c) { c.hidden = true; });
-    openCard = null;
-  }
-  function toggleCard(id, anchor) {
-    var card = $('#' + id);
-    if (openCard === card) { closeCards(); return; }
-    closeCards();
-    card.hidden = false;
-    openCard = card;
-    // next to the button that opened it, on the side of the screen away from the bar
-    var d = desk.getBoundingClientRect(), a = anchor.getBoundingClientRect(), c = card.getBoundingClientRect();
-    var left = a.left + a.width / 2 - d.left - c.width / 2;
-    left = Math.max(10, Math.min(left, d.width - c.width - 10));
-    card.style.left = left + 'px';
-    var barRect = anchor.closest('.bar').getBoundingClientRect();
-    var barOnTop = barRect.top - d.top < d.height / 2;
-    if (barOnTop) { card.style.top = (barRect.bottom - d.top + 8) + 'px'; card.style.bottom = ''; }
-    else { card.style.bottom = (d.bottom - barRect.top + 8) + 'px'; card.style.top = ''; }
-    if (id === 'start-card') {
-      var s = $('#start-search');
-      s.value = '';
-      s.dispatchEvent(new Event('input'));
-      if (window.matchMedia('(pointer: fine)').matches) s.focus({ preventScroll: true });
+    function filter() {
+      var q = search.value.trim().toLowerCase();
+      tiles.forEach(function (t) { t.classList.toggle('dim', !!q && t.dataset.name.indexOf(q) < 0); });
     }
+    search.addEventListener('input', filter);
+    return filter;
   }
-  desk.addEventListener('click', function (e) {
-    if (openCard && !openCard.contains(e.target)) closeCards();
-  });
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') { closeCards(); desk.classList.remove('full'); }
-  });
+  function buildVolume(box) {
+    var rows = [
+      { name: 'Generale', icon: { id: 'vol', c: 'linear-gradient(140deg,#ffffff55,#ffffff22)' }, v: 70, master: true },
+      { name: 'Musica', icon: APPS[2], v: 85 },
+      { name: 'Gioco', icon: APPS[6], v: 60 },
+      { name: 'Chat', icon: APPS[3], v: 45 }
+    ];
+    rows.forEach(function (r) {
+      var row = el('<div class="vrow">' + appIcon(r.icon) + '<div class="vtrack"><div class="vbar"><i class="lvl"></i><i class="val"></i></div><span class="vknob"></span><input type="range" min="0" max="100" aria-label="Volume ' + r.name + '"></div><output></output></div>');
+      var inp = $('input', row), val = $('.val', row), knob = $('.vknob', row), out = $('output', row);
+      r.lvl = $('.lvl', row);
+      inp.value = r.v;
+      function show() { r.v = +inp.value; val.style.width = r.v + '%'; knob.style.left = r.v + '%'; out.textContent = r.v; }
+      inp.addEventListener('input', show); show();
+      box.appendChild(row);
+    });
+    // the level "lights up" while things play, like in the app
+    return function () {
+      var top = 0;
+      rows.forEach(function (r) {
+        if (r.master) return;
+        var l = r.v * (0.35 + Math.random() * 0.65);
+        top = Math.max(top, l);
+        r.lvl.style.width = l + '%';
+      });
+      rows[0].lvl.style.width = Math.min(rows[0].v, top * rows[0].v / 100 * 1.3) + '%';
+    };
+  }
 
-  // ------------------------------------------------------------------ test window
-  var win = $('#win'), grip = $('#win-bar');
-  var drag = null;
+  // ------------------------------------------------------------------ HERO
+  var desk = $('#desk');
+  var hero = Bar(desk);
+  hero.set('win11', false);
+
+  // Start / volume pop out of the hero bar
+  var pop = el('<div class="glass popup" hidden></div>');
+  desk.appendChild(pop);
+  var popKind = null, popTick = null;
+  function closePop() { pop.hidden = true; popKind = null; clearInterval(popTick); }
+  function openPop(kind, anchor) {
+    if (popKind === kind) { closePop(); return; }
+    closePop();
+    pop.innerHTML = '';
+    if (kind === 'start') {
+      var s = el('<div class="search">' + '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20"/></svg><input type="text" placeholder="Cerca un\'app" aria-label="Cerca"></div>');
+      var tiles = el('<div class="tiles"></div>');
+      pop.appendChild(s); pop.appendChild(tiles);
+      buildStart(tiles, $('input', s));
+      $$('.tile', tiles).forEach(function (t) { t.addEventListener('click', closePop); });
+    } else {
+      pop.appendChild(el('<div class="card-head">Volume</div>'));
+      popTick = setInterval(buildVolume(pop), 130);
+    }
+    pop.hidden = false;
+    popKind = kind;
+    var d = desk.getBoundingClientRect(), a = anchor.getBoundingClientRect(), c = pop.getBoundingClientRect();
+    pop.style.left = Math.max(10, Math.min(a.left + a.width / 2 - d.left - c.width / 2, d.width - c.width - 10)) + 'px';
+    var b = anchor.closest('.gb').getBoundingClientRect();
+    if (b.top - d.top < d.height / 2) { pop.style.top = (b.bottom - d.top + 10) + 'px'; pop.style.bottom = ''; }
+    else { pop.style.bottom = (d.bottom - b.top + 10) + 'px'; pop.style.top = ''; }
+    pop.animate([{ opacity: 0, transform: 'translateY(16px) scale(.94)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: EASE });
+    if (kind === 'start' && window.matchMedia('(pointer: fine)').matches) $('input', pop).focus({ preventScroll: true });
+  }
+  $('button', hero.pills.start).addEventListener('click', function (e) { e.stopPropagation(); stopAuto(); openPop('start', this); });
+  $('[data-vol]', hero.pills.tray).addEventListener('click', function (e) { e.stopPropagation(); stopAuto(); openPop('vol', this); });
+  desk.addEventListener('click', function (e) { if (popKind && !pop.contains(e.target)) closePop(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closePop(); desk.classList.remove('full'); } });
+
+  // the window to drag under the glass
+  var win = $('#win'), grip = $('#win-bar'), drag = null;
   grip.addEventListener('pointerdown', function (e) {
-    if (e.target.closest('button') || desk.classList.contains('maxed') || desk.classList.contains('full')) return;
+    if (e.target.closest('button') || desk.classList.contains('maxed')) return;
+    stopAuto();
     var w = win.getBoundingClientRect();
     drag = { dx: e.clientX - w.left, dy: e.clientY - w.top };
     grip.setPointerCapture(e.pointerId);
@@ -224,90 +228,197 @@
   grip.addEventListener('pointermove', function (e) {
     if (!drag) return;
     var d = desk.getBoundingClientRect(), w = win.getBoundingClientRect();
-    var x = Math.max(-w.width * .6, Math.min(e.clientX - d.left - drag.dx, d.width - w.width * .4));
-    var y = Math.max(0, Math.min(e.clientY - d.top - drag.dy, d.height - 34));
-    win.style.left = x + 'px';
-    win.style.top = y + 'px';
+    win.style.left = Math.max(-w.width * .6, Math.min(e.clientX - d.left - drag.dx, d.width - w.width * .4)) + 'px';
+    win.style.top = Math.max(0, Math.min(e.clientY - d.top - drag.dy, d.height - 38)) + 'px';
   });
   grip.addEventListener('pointerup', function () { drag = null; });
-  grip.addEventListener('dblclick', function (e) { if (!e.target.closest('button')) desk.classList.toggle('maxed'); });
   $$('.win-btns button').forEach(function (b) {
     b.addEventListener('click', function (e) {
-      e.stopPropagation();
-      closeCards();
-      if (b.dataset.act === 'max') desk.classList.toggle('maxed');
-      else desk.classList.add('full');
+      e.stopPropagation(); stopAuto(); closePop();
+      if (b.dataset.act === 'max') desk.classList.toggle('maxed'); else desk.classList.add('full');
     });
   });
   $('#full-exit').addEventListener('click', function (e) { e.stopPropagation(); desk.classList.remove('full'); });
 
-  // ------------------------------------------------------------------ controls
-  $$('.controls .seg').forEach(function (seg) {
-    seg.addEventListener('click', function (e) {
-      var b = e.target.closest('button');
-      if (!b) return;
-      $$('button', seg).forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
-      var key = seg.dataset.key;
-      desk.dataset[key] = b.dataset.v;
-      if (key === 'layout') {
-        // the presets put the bar where the real ones have it
-        var edge = (b.dataset.v === 'macos' || b.dataset.v === 'gnome') ? 'top' : 'bottom';
-        desk.dataset.edge = edge;
-        $$('[data-key="edge"] button').forEach(function (x) { x.setAttribute('aria-pressed', x.dataset.v === edge ? 'true' : 'false'); });
+  function press(key, v) {
+    $$('#tweak [data-key="' + key + '"] button').forEach(function (x) { x.setAttribute('aria-pressed', x.dataset.v === v ? 'true' : 'false'); });
+  }
+  function apply(key, v) {
+    if (key === 'layout') { closePop(); hero.set(v, true); press('layout', v); }
+    else if (key === 'style') { desk.dataset.style = v; press('style', v); }
+    else if (key === 'wall') { desk.dataset.wall = v; $$('#tweak .walls button').forEach(function (x) { x.setAttribute('aria-pressed', x.dataset.wall === v ? 'true' : 'false'); }); }
+  }
+  $$('#tweak .seg').forEach(function (seg) {
+    seg.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; stopAuto(); apply(seg.dataset.key, b.dataset.v); });
+  });
+  $$('#tweak .walls button').forEach(function (b) { b.addEventListener('click', function () { stopAuto(); apply('wall', b.dataset.wall); }); });
+
+  // until the visitor touches it, the hero shows itself off
+  var SHOW = [['layout', 'macos'], ['style', 'cristallo'], ['wall', 'tramonto'], ['layout', 'gnome'], ['style', 'liquido'], ['wall', 'oceano'],
+              ['layout', 'win10'], ['style', 'smerigliato'], ['wall', 'lime'], ['layout', 'win11'], ['style', 'notte'], ['wall', 'aurora'], ['style', 'predefinito']];
+  var step = 0, auto = null, autoOn = true;
+  function stopAuto() { autoOn = false; clearInterval(auto); auto = null; var h = $('#auto-hint'); if (h) h.style.opacity = 0; }
+  if (!reduced) whileVisible(desk, function () {
+    if (!autoOn || auto) return;
+    auto = setInterval(function () { var s = SHOW[step++ % SHOW.length]; apply(s[0], s[1]); }, 2600);
+  }, function () { clearInterval(auto); auto = null; });
+  desk.addEventListener('pointerdown', stopAuto);
+
+  // ------------------------------------------------------------------ STYLES
+  var STYLES = [['predefinito', 'Predefinito', 'aurora'], ['cristallo', 'Cristallo', 'tramonto'], ['smerigliato', 'Smerigliato', 'oceano'], ['notte', 'Notte', 'lime'],
+                ['aurora', 'Aurora', 'oceano'], ['rose', 'Rosé', 'aurora'], ['liquido', 'Liquido', 'tramonto'], ['invisibile', 'Invisibile', 'lime']];
+  var grid = $('#styles');
+  STYLES.forEach(function (s) {
+    var t = el('<button type="button" class="stile" aria-label="Prova lo stile ' + s[1] + '"><span class="stile-name">' + s[1] + '</span>' +
+      '<div class="desk" data-style="' + s[0] + '" data-wall="' + s[2] + '"><div class="wall"><i></i><i></i><i></i><i></i></div><div class="gb"><div class="pill"></div></div></div></button>');
+    var p = $('.pill', t);
+    p.innerHTML = '<span class="ib">' + svg('start') + '</span>' + APPS.slice(0, 5).map(function (a) { return '<span class="ib' + (a.run ? ' run' : '') + '">' + appIcon(a) + '</span>'; }).join('');
+    // a click puts the style on the big bar at the top
+    t.addEventListener('click', function () { stopAuto(); desk.dataset.style = s[0]; press('style', s[0]); desk.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' }); });
+    grid.appendChild(t);
+  });
+
+  // ------------------------------------------------------------------ LAYOUT MORPH
+  var morph = $('#morph'), tag = $('#morph-tag');
+  var mbar = Bar(morph, { onLayout: function (L) { tag.textContent = L.name; tag.animate([{ opacity: 0, transform: 'translate(-50%,-8px)' }, { opacity: 1, transform: 'translate(-50%,0)' }], { duration: 400, easing: EASE }); } });
+  mbar.set('win11', false);
+  var ORDER = ['macos', 'win10', 'gnome', 'mine', 'win11'], mi = 0, mt = null;
+  if (!reduced) whileVisible(morph, function () {
+    if (mt) return;
+    mt = setInterval(function () { mbar.set(ORDER[mi++ % ORDER.length], true); }, 2400);
+  }, function () { clearInterval(mt); mt = null; });
+
+  // ------------------------------------------------------------------ CARDS: Start, volume, notifications
+  var search = $('#start-search');
+  var filter = buildStart($('#tiles'), search);
+  var typing = true, WORDS = ['fo', 'mu', 'gi', 'po'], wi = 0, tt = null;
+  function typeWord() {
+    if (!typing) return;
+    var w = WORDS[wi++ % WORDS.length], i = 0;
+    var add = setInterval(function () {
+      if (!typing) { clearInterval(add); return; }
+      search.value = w.slice(0, ++i); filter();
+      if (i >= w.length) {
+        clearInterval(add);
+        tt = setTimeout(function () { if (!typing) return; search.value = ''; filter(); tt = setTimeout(typeWord, 700); }, 1400);
       }
-      if (key !== 'style') build(); else closeCards();
-    });
-  });
-  $$('#swatches button').forEach(function (b) {
-    b.style.setProperty('--c', b.dataset.tint);
-    b.addEventListener('click', function () {
-      $$('#swatches button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
-      desk.style.setProperty('--tint', b.dataset.tint);
-    });
-  });
-  // "Notte" has its own dark glass: a colour picked later wins
-  $('[data-key="style"]').addEventListener('click', function () { desk.style.removeProperty('--tint'); $$('#swatches button').forEach(function (x, i) { x.setAttribute('aria-pressed', i === 0 ? 'true' : 'false'); }); });
+    }, 260);
+  }
+  search.addEventListener('focus', function () { typing = false; clearTimeout(tt); search.value = ''; filter(); });
+  var cardsStage = $('#schede .stage');
+  whileVisible(cardsStage, function () { if (typing && !tt && !reduced) typeWord(); });
 
-  build();
+  var volTick = buildVolume($('#vol-card')), vt = null;
+  whileVisible(cardsStage, function () { if (!vt) vt = setInterval(volTick, 130); }, function () { clearInterval(vt); vt = null; });
 
-  // ------------------------------------------------------------------ screenshots
-  var SHOTS = [
-    ['img/aspetto.png', 'Impostazioni di GlassBar, pagina Aspetto: stili del vetro e colori', 'Aspetto: lo stile del vetro, il colore, la sfocatura e le animazioni, con l\'anteprima in alto.'],
-    ['img/disposizione.png', 'Impostazioni di GlassBar, pagina Disposizione: modelli e posizione di ogni parte', 'Disposizione: parti da un modello, poi sposta ogni parte sulla barra o nel dock. L\'occhio la nasconde.'],
-    ['img/notifiche.png', 'La scheda delle notifiche di GlassBar con le azioni rapide', 'Notifiche: raggruppate per app, con le azioni rapide sotto. (Messaggi di esempio.)']
+  var NOTES = [
+    { a: APPS[3], t: 'Chat', b: 'Stasera partita alle 21?' },
+    { a: APPS[7], t: 'Posta', b: 'La tua consegna arriva domani' },
+    { a: APPS[6], t: 'Giochi', b: 'Download completato' },
+    { a: APPS[0], t: 'File', b: 'Copia terminata: 12 foto' },
+    { a: APPS[2], t: 'Musica', b: 'Nuovo brano nella tua playlist' }
   ];
-  var shot = $('#shot'), cap = $('#shot-cap');
-  $$('.shots-tabs button').forEach(function (b) {
-    b.addEventListener('click', function () {
-      $$('.shots-tabs button').forEach(function (x) { x.setAttribute('aria-selected', x === b ? 'true' : 'false'); });
-      var s = SHOTS[+b.dataset.shot];
-      shot.style.opacity = 0;
-      setTimeout(function () {
-        shot.onload = function () { shot.style.opacity = 1; };
-        shot.src = s[0]; shot.alt = s[1]; cap.textContent = s[2];
-        if (shot.complete) shot.style.opacity = 1;
-      }, 150);
-    });
+  var notes = $('#notes'), ni = 0, nt = null;
+  function addNote() {
+    var n = NOTES[ni++ % NOTES.length];
+    var e = el('<div class="note">' + appIcon(n.a) + '<div><b>' + n.t + '</b><span>' + n.b + '</span></div></div>');
+    notes.insertBefore(e, notes.firstChild);
+    while (notes.children.length > 4) notes.lastChild.remove();
+  }
+  whileVisible(cardsStage, function () { if (!nt) { addNote(); nt = setInterval(addNote, 2600); } }, function () { clearInterval(nt); nt = null; });
+  $('#clear-notes').addEventListener('click', function () {
+    clearInterval(nt); nt = null;
+    $$('.note', notes).forEach(function (n, i) { n.style.animationDelay = (i * 60) + 'ms'; n.classList.add('out'); });
+    setTimeout(function () { notes.innerHTML = ''; nt = setInterval(addNote, 2600); }, 2400);
   });
+
+  // ------------------------------------------------------------------ WIDGETS
+  var wbar = $('#wbar'), prog = $('#mprog'), mplay = $('#mplay'), mOn = true, pos = 0.18;
+  mplay.innerHTML = svg('pause');
+  mplay.addEventListener('click', function () { mOn = !mOn; mplay.innerHTML = svg(mOn ? 'pause' : 'play'); wbar.classList.toggle('paused', !mOn); });
+  $$('.pill', wbar).forEach(function (p, i) { p.style.animationDelay = (i * 90) + 'ms'; p.classList.add('enter'); });
+  var spark = $('#spark'), ctx = spark.getContext('2d'), cpu = [], cpuEl = $('#cpu');
+  for (var k = 0; k < 40; k++) cpu.push(20 + Math.random() * 15);
+  var timer = 300, ring = $('#tring'), tleft = $('#tleft');
+  function widgets() {
+    if (mOn) { pos = (pos + 0.004) % 1; prog.style.width = (pos * 100) + '%'; }
+    var last = cpu[cpu.length - 1];
+    cpu.push(Math.max(4, Math.min(96, last + (Math.random() - 0.48) * 14)));
+    cpu.shift();
+    cpuEl.textContent = Math.round(cpu[cpu.length - 1]) + '%';
+    ctx.clearRect(0, 0, 120, 30);
+    var grad = ctx.createLinearGradient(0, 0, 120, 0);
+    grad.addColorStop(0, '#7bffea'); grad.addColorStop(1, '#ff7be0');
+    ctx.beginPath();
+    cpu.forEach(function (v, i) { var x = i * 120 / 39, y = 28 - v * 0.26; if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); });
+    ctx.strokeStyle = grad; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.stroke();
+    ctx.lineTo(120, 30); ctx.lineTo(0, 30); ctx.closePath();
+    ctx.globalAlpha = .18; ctx.fillStyle = grad; ctx.fill(); ctx.globalAlpha = 1;
+  }
+  var wt = null, tsec = null;
+  whileVisible(wbar, function () {
+    if (wt) return;
+    wt = setInterval(widgets, 250);
+    tsec = setInterval(function () {
+      timer = timer > 0 ? timer - 1 : 300;
+      tleft.textContent = Math.floor(timer / 60) + ':' + ('0' + timer % 60).slice(-2);
+      ring.style.setProperty('--p', (timer / 3) + '%');
+    }, 1000);
+  }, function () { clearInterval(wt); clearInterval(tsec); wt = tsec = null; });
+
+  // ------------------------------------------------------------------ FULL SCREEN GAME
+  var game = $('#game'), gbar = Bar(game), cv = $('#gamecv'), g = cv.getContext('2d'), gt = 0, gRun = false;
+  gbar.set('win11', false);
+  function drawGame() {
+    if (!gRun) return;
+    var w = cv.width = cv.clientWidth * (window.devicePixelRatio || 1), h = cv.height = cv.clientHeight * (window.devicePixelRatio || 1);
+    gt += 0.016;
+    var sky = g.createLinearGradient(0, 0, 0, h * 0.6);
+    sky.addColorStop(0, '#12002e'); sky.addColorStop(1, '#ff3fa4');
+    g.fillStyle = sky; g.fillRect(0, 0, w, h * 0.6);
+    g.save(); g.beginPath(); g.arc(w / 2, h * 0.5, h * 0.18, Math.PI, 0); g.clip();
+    var sun = g.createLinearGradient(0, h * 0.32, 0, h * 0.5); sun.addColorStop(0, '#ffe45c'); sun.addColorStop(1, '#ff7a3d');
+    g.fillStyle = sun; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#ff3fa4'; for (var s = 0; s < 6; s++) g.fillRect(0, h * (0.4 + s * 0.017), w, h * (0.003 + s * 0.0015));
+    g.restore();
+    g.fillStyle = '#16002f'; g.fillRect(0, h * 0.6, w, h * 0.4);
+    g.strokeStyle = '#3df0ff'; g.lineWidth = 2 * (window.devicePixelRatio || 1); g.shadowColor = '#3df0ff'; g.shadowBlur = 12;
+    for (var i = 0; i < 12; i++) {
+      var z = ((i + gt * 2) % 12) / 12, y = h * 0.6 + Math.pow(z, 2.2) * h * 0.4;
+      g.globalAlpha = z; g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke();
+    }
+    g.globalAlpha = 1;
+    for (var j = -10; j <= 10; j++) { g.beginPath(); g.moveTo(w / 2 + j * w * 0.02, h * 0.6); g.lineTo(w / 2 + j * w * 0.16, h); g.stroke(); }
+    g.shadowBlur = 0;
+    requestAnimationFrame(drawGame);
+  }
+  whileVisible(game, function () { if (!gRun) { gRun = true; requestAnimationFrame(drawGame); } }, function () { gRun = false; });
+  var gameBtn = $('#gamebtn');
+  gameBtn.addEventListener('click', function (e) { e.stopPropagation(); game.classList.add('full'); });
+  game.addEventListener('click', function (e) { if (game.classList.contains('full')) game.classList.remove('full'); });
+
+  // ------------------------------------------------------------------ reveal on scroll
+  if ('IntersectionObserver' in window && !calm) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, { threshold: .12 });
+    $$('.sec > *').forEach(function (n) { n.classList.add('reveal'); io.observe(n); });
+  }
 
   // ------------------------------------------------------------------ which Windows is this?
   function mark(which) {
     var card = $('#dl-' + which);
-    if (!card) return;
     card.classList.add('mine');
-    $('.dl-badge', card).hidden = false;
+    $('.badge', card).hidden = false;
     card.parentNode.insertBefore(card, card.parentNode.firstElementChild);
-    var hero = $('#hero-dl');
-    hero.href = card.href;
-    $('span', hero).textContent = 'Scarica per Windows ' + which;
-    $('#os-line').textContent = 'Questo PC ha Windows ' + which + ': il file giusto è il primo. Un solo file, niente installazione.';
+    var h = $('#hero-dl'); h.href = card.href;
+    $('span', h).textContent = 'Scarica per Windows ' + which;
+    $('#os-line').textContent = 'Questo PC ha Windows ' + which + '. Un file, niente installazione.';
   }
   var ua = navigator.userAgent || '';
   if (!/Windows NT/.test(ua)) {
-    if (/Mac|iPhone|iPad|Android|Linux/.test(ua))
-      $('#os-line').textContent = 'GlassBar funziona su Windows 10 e Windows 11: apri questa pagina dal PC per scaricarla.';
+    if (/Mac|iPhone|iPad|Android|Linux/.test(ua)) $('#os-line').textContent = 'Per Windows 10 e 11: aprila dal PC per scaricarla.';
   } else if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
-    // Windows 11 says platform version 13 or more; Windows 10 says 1 to 10
     navigator.userAgentData.getHighEntropyValues(['platformVersion']).then(function (v) {
       var major = parseInt(String(v.platformVersion || '0').split('.')[0], 10);
       if (major >= 13) mark('11'); else if (major > 0) mark('10');
@@ -315,44 +426,32 @@
   }
 
   // ------------------------------------------------------------------ releases from GitHub
-  function mb(n) { return Math.round(n / 1048576) + ' MB'; }
   function day(s) { return new Date(s).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' }); }
-  function clean(s) { return s.replace(/\*\*|__|`/g, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').trim(); }
-
-  fetch('https://api.github.com/repos/' + REPO + '/releases?per_page=5', { headers: { Accept: 'application/vnd.github+json' } })
+  fetch('https://api.github.com/repos/' + REPO + '/releases?per_page=3', { headers: { Accept: 'application/vnd.github+json' } })
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(function (list) {
       list = list.filter(function (r) { return !r.draft && !r.prerelease; });
       if (!list.length) return;
-      var last = list[0], ver = last.tag_name.replace(/^v/i, '');
+      var ver = list[0].tag_name.replace(/^v/i, '');
       $('#rel-ver').textContent = ver;
-      $('#rel-date').textContent = ', ' + day(last.published_at);
-      $('#hero-meta').textContent = 'Versione ' + ver + ' · Gratis · Windows 10 e Windows 11 · 64 bit';
-      (last.assets || []).forEach(function (a) {
-        $$('.dl-size[data-asset="' + a.name + '"]').forEach(function (s) { s.textContent = mb(a.size); });
+      $('#hero-meta').textContent = 'Versione ' + ver + ' · Windows 10 · Windows 11';
+      (list[0].assets || []).forEach(function (a) {
+        $$('.meta[data-asset="' + a.name + '"]').forEach(function (m) { m.textContent = a.name + ' · ' + Math.round(a.size / 1048576) + ' MB'; });
       });
-
-      var box = $('#changes-list');
-      box.innerHTML = '';
-      list.slice(0, 4).forEach(function (r) {
-        var div = document.createElement('div');
-        div.className = 'rel';
-        var head = document.createElement('div');
-        head.className = 'rel-head';
-        var b = document.createElement('b'); b.textContent = r.name || r.tag_name;
-        var d = document.createElement('span'); d.textContent = day(r.published_at);
-        head.appendChild(b); head.appendChild(d);
-        div.appendChild(head);
+      var news = $('#news');
+      list.slice(0, 2).forEach(function (r) {
+        var box = document.createElement('div'); box.className = 'glass';
+        var b = document.createElement('b'); b.textContent = (r.name || r.tag_name) + ' · ' + day(r.published_at);
+        box.appendChild(b);
         var ul = document.createElement('ul');
         (r.body || '').split(/\r?\n/).forEach(function (line) {
           var m = line.match(/^\s*[-*]\s+(.*)$/);
           if (!m) return;
-          var li = document.createElement('li'); li.textContent = clean(m[1]);
-          ul.appendChild(li);
+          var li = document.createElement('li'); li.textContent = m[1].replace(/\*\*|`/g, '').trim(); ul.appendChild(li);
         });
-        if (ul.children.length) div.appendChild(ul);
-        box.appendChild(div);
+        if (ul.children.length) box.appendChild(ul);
+        news.appendChild(box);
       });
     })
-    .catch(function () { /* offline or rate limited: the static text stays */ });
+    .catch(function () {});
 })();
