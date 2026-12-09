@@ -413,7 +413,7 @@
     card.parentNode.insertBefore(card, card.parentNode.firstElementChild);
     var h = $('#hero-dl'); h.href = card.href;
     $('span', h).textContent = 'Scarica per Windows ' + which;
-    $('#os-line').textContent = 'Questo PC ha Windows ' + which + '. Un file, niente installazione.';
+    $('#os-line').textContent = 'Questo PC ha Windows ' + which + '.';
   }
   var ua = navigator.userAgent || '';
   if (!/Windows NT/.test(ua)) {
