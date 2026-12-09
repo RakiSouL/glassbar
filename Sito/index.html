@@ -1,25 +1,25 @@
 <!doctype html>
-<html lang="it">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark only">
 <meta name="darkreader-lock">
-<title>GlassBar: la taskbar di vetro per Windows 10 e Windows 11</title>
-<meta name="description" content="GlassBar sostituisce la taskbar di Windows con una barra di vetro: stili, disposizioni come macOS o GNOME, Start, volume per app, notifiche e widget. Gratis, si aggiorna da sola.">
+<title>GlassBar: the glass taskbar for Windows 10 and Windows 11</title>
+<meta name="description" content="GlassBar replaces the Windows taskbar with a glass bar: styles, layouts like macOS or GNOME, Start, per-app volume, notifications and widgets. Free, updates itself.">
 <link rel="canonical" href="https://rakisoul.github.io/glassbar/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="GlassBar">
 <meta property="og:url" content="https://rakisoul.github.io/glassbar/">
-<meta property="og:title" content="GlassBar: la taskbar di vetro per Windows">
-<meta property="og:description" content="Una barra di vetro al posto di quella di Windows. Per Windows 10 e Windows 11.">
+<meta property="og:title" content="GlassBar: the glass taskbar for Windows">
+<meta property="og:description" content="A glass bar in place of the Windows taskbar. For Windows 10 and Windows 11.">
 <meta property="og:image" content="https://rakisoul.github.io/glassbar/img/og.png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="640">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#140a2e">
 <link rel="icon" href="img/logo.png">
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
 
@@ -28,68 +28,72 @@
 <!-- the site's own menu is a GlassBar -->
 <header class="topbar">
   <a class="pill brand" href="./"><img src="img/logo.png" alt="" width="26" height="26"><b>GlassBar</b></a>
-  <nav class="pill navpill" aria-label="Sezioni">
-    <a href="#stili">Stili</a><a href="#modelli">Modelli</a><a href="#schede">Schede</a><a href="#giochi">Giochi</a><a href="#download">Download</a>
+  <nav class="pill navpill" aria-label="Sections" data-i18n-aria="sections">
+    <a href="#stili" data-i18n="n_styles">Styles</a><a href="#modelli" data-i18n="n_layouts">Layouts</a><a href="#schede" data-i18n="n_cards">Cards</a><a href="#giochi" data-i18n="n_games">Games</a><a href="#download" data-i18n="n_dl">Download</a>
   </nav>
-  <a class="pill dlpill" href="#download"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>Scarica</span><span class="clk" id="topclock"></span></a>
+  <div class="pill langpill" id="langpill">
+    <button type="button" id="lang-btn" aria-haspopup="true" aria-expanded="false" aria-label="Language" data-i18n-aria="language"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.7 2.8 2.7 14.2 0 17M12 3.5c-2.7 2.8-2.7 14.2 0 17"/></svg><span id="lang-code">EN</span></button>
+    <div class="glass langmenu" id="langmenu" hidden></div>
+  </div>
+  <a class="pill dlpill" href="#download"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span data-i18n="dl_short">Download</span><span class="clk" id="topclock"></span></a>
 </header>
 
 <main>
 <!-- ============ HERO: the demo is the page ============ -->
 <section class="hero">
   <h1>Glass<span class="shine">Bar</span></h1>
-  <p class="lead">Sostituisce la taskbar di Windows 10 e 11 con una barra trasparente e personalizzabile. Gratis.</p>
+  <p class="lead" data-i18n="lead">Replaces the Windows 10 and 11 taskbar with a transparent, customizable bar. Free.</p>
   <div class="hero-cta">
-    <a class="btn btn-glow" id="hero-dl" href="#download"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>Scarica GlassBar</span></a>
+    <a class="btn btn-glow" id="hero-dl" href="#download"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span data-i18n="hero_dl">Download GlassBar</span></a>
     <span class="chip" id="hero-meta">Windows 10 · Windows 11</span>
   </div>
 
   <div class="desk big" id="desk" data-style="predefinito" data-layout="win11" data-wall="aurora">
     <div class="wall"><i></i><i></i><i></i><i></i></div>
     <div class="win" id="win">
-      <div class="win-bar" id="win-bar"><span>Finestra di prova</span>
-        <span class="win-btns"><button type="button" data-act="max" aria-label="Ingrandisci"><svg viewBox="0 0 12 12"><rect x="2" y="2" width="8" height="8"/></svg></button><button type="button" data-act="full" aria-label="Schermo intero"><svg viewBox="0 0 12 12"><path d="M1.5 4.5v-3h3M7.5 1.5h3v3M10.5 7.5v3h-3M4.5 10.5h-3v-3"/></svg></button></span>
+      <div class="win-bar" id="win-bar"><span data-i18n="win_title">Test window</span>
+        <span class="win-btns"><button type="button" data-act="max" aria-label="Maximize" data-i18n-aria="maximize"><svg viewBox="0 0 12 12"><rect x="2" y="2" width="8" height="8"/></svg></button><button type="button" data-act="full" aria-label="Full screen" data-i18n-aria="fullscreen"><svg viewBox="0 0 12 12"><path d="M1.5 4.5v-3h3M7.5 1.5h3v3M10.5 7.5v3h-3M4.5 10.5h-3v-3"/></svg></button></span>
       </div>
       <div class="win-body"><span></span><span></span><span></span><span></span></div>
     </div>
-    <div class="full-note" id="full-note">A schermo intero la barra si nasconde <button type="button" id="full-exit">Esci</button></div>
+    <div class="full-note" id="full-note"><span data-i18n="full_note">In full screen the bar hides</span> <button type="button" id="full-exit" data-i18n="exit">Exit</button></div>
     <div class="gb" data-bar></div>
   </div>
 
   <div class="tweak" id="tweak">
-    <div class="seg" data-key="style" aria-label="Stile">
-      <button type="button" data-v="predefinito" aria-pressed="true">Predefinito</button>
-      <button type="button" data-v="cristallo">Cristallo</button>
-      <button type="button" data-v="smerigliato">Smerigliato</button>
-      <button type="button" data-v="liquido">Liquido</button>
-      <button type="button" data-v="notte">Notte</button>
+    <div class="seg" data-key="style" aria-label="Style" data-i18n-aria="style">
+      <button type="button" data-v="predefinito" aria-pressed="true" data-i18n="st_predefinito">Default</button>
+      <button type="button" data-v="cristallo" data-i18n="st_cristallo">Crystal</button>
+      <button type="button" data-v="smerigliato" data-i18n="st_smerigliato">Frosted</button>
+      <button type="button" data-v="liquido" data-i18n="st_liquido">Liquid</button>
+      <button type="button" data-v="notte" data-i18n="st_notte">Night</button>
     </div>
-    <div class="seg" data-key="layout" aria-label="Modello">
+    <div class="seg" data-key="layout" aria-label="Layout" data-i18n-aria="layout">
       <button type="button" data-v="win11" aria-pressed="true">Windows 11</button>
       <button type="button" data-v="win10">Windows 10</button>
       <button type="button" data-v="macos">macOS</button>
       <button type="button" data-v="gnome">GNOME</button>
     </div>
-    <div class="walls" aria-label="Sfondo">
-      <button type="button" data-wall="aurora" aria-pressed="true" aria-label="Sfondo aurora"></button>
-      <button type="button" data-wall="tramonto" aria-label="Sfondo tramonto"></button>
-      <button type="button" data-wall="oceano" aria-label="Sfondo oceano"></button>
-      <button type="button" data-wall="lime" aria-label="Sfondo lime"></button>
+    <div class="walls" aria-label="Background" data-i18n-aria="background">
+      <button type="button" data-wall="aurora" aria-pressed="true" aria-label="Aurora" data-i18n-aria="w_aurora"></button>
+      <button type="button" data-wall="tramonto" aria-label="Sunset" data-i18n-aria="w_tramonto"></button>
+      <button type="button" data-wall="oceano" aria-label="Ocean" data-i18n-aria="w_oceano"></button>
+      <button type="button" data-wall="lime" aria-label="Lime" data-i18n-aria="w_lime"></button>
     </div>
   </div>
-  <p class="hint" id="auto-hint">Clicca Start o il volume sulla barra per aprirli.</p>
+  <p class="hint" id="auto-hint" data-i18n="hint">Click Start or the volume on the bar to open them.</p>
 </section>
 
 <!-- ============ STYLES ============ -->
 <section class="sec" id="stili">
-  <h2>Stili</h2>
+  <h2 data-i18n="h_styles">Styles</h2>
   <div class="styles" id="styles"></div>
 </section>
 
 <!-- ============ LAYOUTS ============ -->
 <section class="sec" id="modelli">
-  <h2>Disposizione</h2>
-  <p class="sub">Come Windows 11, Windows 10, macOS, GNOME o come preferisci.</p>
+  <h2 data-i18n="h_layout">Layout</h2>
+  <p class="sub" data-i18n="sub_layout">Like Windows 11, Windows 10, macOS, GNOME or however you like.</p>
   <div class="desk mid" id="morph" data-style="predefinito" data-layout="win11" data-wall="tramonto">
     <div class="wall"><i></i><i></i><i></i><i></i></div>
     <div class="gb" data-bar></div>
@@ -99,19 +103,19 @@
 
 <!-- ============ CARDS ============ -->
 <section class="sec" id="schede">
-  <h2>Start, volume e notifiche</h2>
+  <h2 data-i18n="h_cards">Start, volume and notifications</h2>
   <div class="stage" data-wall="oceano">
     <div class="wall"><i></i><i></i><i></i><i></i></div>
     <div class="cards3">
       <div class="glass card start-card">
-        <div class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20"/></svg><input type="text" id="start-search" placeholder="Cerca" aria-label="Cerca"></div>
+        <div class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20"/></svg><input type="text" id="start-search" placeholder="Search" aria-label="Search" data-i18n-ph="search" data-i18n-aria="search"></div>
         <div class="tiles" id="tiles"></div>
       </div>
       <div class="glass card vol-card" id="vol-card">
-        <div class="card-head">Volume</div>
+        <div class="card-head" data-i18n="volume">Volume</div>
       </div>
       <div class="glass card note-card">
-        <div class="card-head">Notifiche <button type="button" class="mini" id="clear-notes">Cancella tutto</button></div>
+        <div class="card-head"><span data-i18n="notifications">Notifications</span> <button type="button" class="mini" id="clear-notes" data-i18n="clear_all">Clear all</button></div>
         <div class="notes" id="notes"></div>
       </div>
     </div>
@@ -120,12 +124,12 @@
 
 <!-- ============ WIDGETS ============ -->
 <section class="sec" id="widget">
-  <h2>Widget</h2>
+  <h2 data-i18n="h_widgets">Widgets</h2>
   <div class="desk slim" data-style="predefinito" data-wall="aurora">
     <div class="wall"><i></i><i></i><i></i><i></i></div>
     <div class="gb widgets" id="wbar">
       <div class="zone z-start">
-        <div class="pill music"><span class="cover"></span><span class="mtxt"><b>Musica</b><span class="prog"><i id="mprog"></i></span></span><button type="button" class="ib" id="mplay" aria-label="Pausa"></button></div>
+        <div class="pill music"><span class="cover"></span><span class="mtxt"><b data-i18n="music">Music</b><span class="prog"><i id="mprog"></i></span></span><button type="button" class="ib" id="mplay" aria-label="Pause" data-i18n-aria="pause"></button></div>
         <div class="pill mon"><span class="mlab">CPU <b id="cpu">12%</b></span><canvas id="spark" width="120" height="30" aria-hidden="true"></canvas></div>
       </div>
       <div class="zone z-mid"></div>
@@ -139,55 +143,57 @@
 
 <!-- ============ FULL SCREEN ============ -->
 <section class="sec" id="giochi">
-  <h2>Schermo intero</h2>
-  <p class="sub">Nei giochi, su YouTube e nei film la barra si nasconde. <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>Shift</kbd> <kbd>G</kbd> la mette in pausa.</p>
-  <div class="desk mid game" id="game" data-style="predefinito" data-layout="win11">
+  <h2 data-i18n="fullscreen">Full screen</h2>
+  <p class="sub" data-i18n-html="sub_full">In games, on YouTube and in movies the bar hides. <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>Shift</kbd> <kbd>G</kbd> pauses it.</p>
+  <div class="desk mid game" id="game" data-style="predefinito" data-layout="win11" data-hint="Click to exit" data-i18n-hint="click_exit">
     <canvas id="gamecv" aria-hidden="true"></canvas>
     <div class="gb" data-bar></div>
-    <button type="button" class="btn btn-glass play" id="gamebtn">Schermo intero</button>
+    <button type="button" class="btn btn-glass play" id="gamebtn" data-i18n="fullscreen">Full screen</button>
   </div>
 </section>
 
 <!-- ============ REAL APP ============ -->
 <section class="sec" id="app">
-  <h2>Screenshot</h2>
+  <h2 data-i18n="h_shots">Screenshots</h2>
   <div class="gallery">
-    <img src="img/aspetto.png" width="860" height="600" alt="Impostazioni di GlassBar, pagina Aspetto" loading="lazy">
-    <img src="img/disposizione.png" width="860" height="600" alt="Impostazioni di GlassBar, pagina Disposizione" loading="lazy">
-    <img src="img/notifiche.png" width="384" height="560" alt="Scheda notifiche di GlassBar" loading="lazy">
+    <img data-shot="aspetto" src="img/en/aspetto.png" width="860" height="600" alt="GlassBar settings, Appearance page" data-i18n-alt="alt_a" loading="lazy">
+    <img data-shot="disposizione" src="img/en/disposizione.png" width="860" height="600" alt="GlassBar settings, Layout page" data-i18n-alt="alt_b" loading="lazy">
+    <img data-shot="notifiche" src="img/en/notifiche.png" width="384" height="660" alt="GlassBar notification center" data-i18n-alt="alt_c" loading="lazy">
   </div>
 </section>
 
 <!-- ============ DOWNLOAD ============ -->
 <section class="sec" id="download">
-  <h2>Download</h2>
-  <p class="sub" id="os-line">Scegli la versione per il tuo Windows.</p>
+  <h2 data-i18n="n_dl">Download</h2>
+  <p class="sub" id="os-line" data-i18n="os_choose">Pick the version for your Windows.</p>
   <div class="dl">
     <a class="glass dl-card" id="dl-11" href="https://github.com/RakiSouL/glassbar/releases/latest/download/GlassBar-Windows11.exe">
-      <span class="badge" hidden>Il tuo PC</span>
+      <span class="badge" hidden data-i18n="your_pc">Your PC</span>
       <span class="os">Windows 11</span>
       <span class="meta" data-asset="GlassBar-Windows11.exe">GlassBar-Windows11.exe</span>
-      <span class="btn btn-glow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Scarica</span>
+      <span class="btn btn-glow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span data-i18n="dl_short">Download</span></span>
     </a>
     <a class="glass dl-card" id="dl-10" href="https://github.com/RakiSouL/glassbar/releases/latest/download/GlassBar-Windows10.exe">
-      <span class="badge" hidden>Il tuo PC</span>
+      <span class="badge" hidden data-i18n="your_pc">Your PC</span>
       <span class="os">Windows 10</span>
       <span class="meta" data-asset="GlassBar-Windows10.exe">GlassBar-Windows10.exe</span>
-      <span class="btn btn-glow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Scarica</span>
+      <span class="btn btn-glow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span data-i18n="dl_short">Download</span></span>
     </a>
   </div>
   <div class="facts">
-    <span class="chip"><b id="rel-ver">3.2.0</b>&nbsp;ultima versione</span>
-    <span class="chip">Si aggiorna da sola</span>
-    <span class="chip">Chiudendola torna la taskbar di Windows</span>
+    <span class="chip"><b id="rel-ver">3.3.0</b>&nbsp;<span data-i18n="latest">latest version</span></span>
+    <span class="chip" data-i18n="autoupd">Updates itself</span>
+    <span class="chip" data-i18n="restore">Closing it brings back the Windows taskbar</span>
+    <span class="chip">English · Italiano · Español · Deutsch · Français</span>
   </div>
-  <details class="glass smart"><summary>Windows dice "Windows ha protetto il PC"?</summary><p>Il file non ha una firma a pagamento: clicca <b>Ulteriori informazioni</b>, poi <b>Esegui comunque</b>.</p></details>
+  <details class="glass smart"><summary data-i18n="smart_q">Windows says “Windows protected your PC”?</summary><p data-i18n-html="smart_a">The file has no paid signature: click <b>More info</b>, then <b>Run anyway</b>.</p></details>
   <div class="news" id="news"></div>
 </section>
 </main>
 
-<footer class="foot"><span><img src="img/logo.png" alt="" width="18" height="18"> GlassBar</span><a href="https://github.com/RakiSouL/glassbar/releases">Versioni su GitHub</a></footer>
+<footer class="foot"><span><img src="img/logo.png" alt="" width="18" height="18"> GlassBar</span><a href="https://github.com/RakiSouL/glassbar/releases" data-i18n="releases">Releases on GitHub</a></footer>
 
-<script src="app.js?v=9"></script>
+<script src="i18n.js?v=10"></script>
+<script src="app.js?v=10"></script>
 </body>
 </html>

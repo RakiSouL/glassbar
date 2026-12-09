@@ -2,6 +2,7 @@
 (function () {
   'use strict';
   var REPO = 'RakiSouL/glassbar';
+  var I = window.GBI, tr = I.t, LOC = I.locale;
   var EASE = 'cubic-bezier(.22,.9,.25,1)';
   var $ = function (s, el) { return (el || document).querySelector(s); };
   var $$ = function (s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); };
@@ -39,15 +40,15 @@
   };
   function svg(n) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + P[n] + '</svg>'; }
   var APPS = [
-    { id: 'files', name: 'File', c: 'linear-gradient(140deg,#ffc94d,#ff8a1f)', run: 1 },
-    { id: 'web', name: 'Browser', c: 'linear-gradient(140deg,#4dc3ff,#2b5cff)', run: 1 },
-    { id: 'music', name: 'Musica', c: 'linear-gradient(140deg,#ff6b8b,#e0245e)' },
-    { id: 'chat', name: 'Chat', c: 'linear-gradient(140deg,#a07bff,#5b3dff)', run: 1 },
-    { id: 'code', name: 'Editor', c: 'linear-gradient(140deg,#3dffb0,#0f9b74)' },
-    { id: 'photo', name: 'Foto', c: 'linear-gradient(140deg,#ff9ee0,#d63db8)' },
-    { id: 'game', name: 'Giochi', c: 'linear-gradient(140deg,#7bffea,#2a8cff)' },
-    { id: 'mail', name: 'Posta', c: 'linear-gradient(140deg,#5fd0ff,#1e7bd6)' },
-    { id: 'gear', name: 'Impostazioni', c: 'linear-gradient(140deg,#9aa6c0,#4d5873)' }
+    { id: 'files', name: tr('a_files'), c: 'linear-gradient(140deg,#ffc94d,#ff8a1f)', run: 1 },
+    { id: 'web', name: tr('a_web'), c: 'linear-gradient(140deg,#4dc3ff,#2b5cff)', run: 1 },
+    { id: 'music', name: tr('a_music'), c: 'linear-gradient(140deg,#ff6b8b,#e0245e)' },
+    { id: 'chat', name: tr('a_chat'), c: 'linear-gradient(140deg,#a07bff,#5b3dff)', run: 1 },
+    { id: 'code', name: tr('a_code'), c: 'linear-gradient(140deg,#3dffb0,#0f9b74)' },
+    { id: 'photo', name: tr('a_photo'), c: 'linear-gradient(140deg,#ff9ee0,#d63db8)' },
+    { id: 'game', name: tr('a_game'), c: 'linear-gradient(140deg,#7bffea,#2a8cff)' },
+    { id: 'mail', name: tr('a_mail'), c: 'linear-gradient(140deg,#5fd0ff,#1e7bd6)' },
+    { id: 'gear', name: tr('a_gear'), c: 'linear-gradient(140deg,#9aa6c0,#4d5873)' }
   ];
   function appIcon(a) { return '<span class="app-ic" style="background:' + a.c + '">' + svg(a.id) + '</span>'; }
 
@@ -57,7 +58,7 @@
     win10: { name: 'Windows 10', start: ['start', 'apps'], mid: [], end: ['music', 'tray', 'clock', 'bell'] },
     macos: { name: 'macOS', top: true, start: ['start'], mid: [], end: ['tray', 'clock', 'bell'], dock: ['apps'] },
     gnome: { name: 'GNOME', top: true, start: ['start'], mid: ['clock'], end: ['tray', 'bell'], dock: ['apps'] },
-    mine: { name: 'La tua', top: true, start: ['music'], mid: ['clock'], end: ['tray', 'bell'], dock: ['start', 'apps'] }
+    mine: { name: tr('mine'), top: true, start: ['music'], mid: ['clock'], end: ['tray', 'bell'], dock: ['start', 'apps'] }
   };
 
   function Bar(desk, opts) {
@@ -80,12 +81,12 @@
       });
       apps.appendChild(b);
     });
-    pill('music', '<span class="app-ic" style="background:' + APPS[2].c + ';margin:0 4px">' + svg('music') + '</span><button type="button" class="ib" aria-label="Pausa">' + svg('pause') + '</button>');
+    pill('music', '<span class="app-ic" style="background:' + APPS[2].c + ';margin:0 4px">' + svg('music') + '</span><button type="button" class="ib" aria-label="' + tr('pause') + '">' + svg('pause') + '</button>');
     var mb = $('button', pills.music), playing = true;
     mb.addEventListener('click', function (e) { e.stopPropagation(); playing = !playing; mb.innerHTML = svg(playing ? 'pause' : 'play'); });
-    pill('tray', '<button type="button" class="ib" aria-label="Rete">' + svg('net') + '</button><button type="button" class="ib" data-vol aria-label="Volume">' + svg('vol') + '</button>');
-    pill('clock', '<button type="button" class="clock" aria-label="Data e ora"><b class="t"></b><span class="d"></span></button>');
-    pill('bell', '<button type="button" class="ib" aria-label="Notifiche">' + svg('bell') + '</button>');
+    pill('tray', '<button type="button" class="ib" aria-label="' + tr('network') + '">' + svg('net') + '</button><button type="button" class="ib" data-vol aria-label="Volume">' + svg('vol') + '</button>');
+    pill('clock', '<button type="button" class="clock" aria-label="' + tr('datetime') + '"><b class="t"></b><span class="d"></span></button>');
+    pill('bell', '<button type="button" class="ib" aria-label="' + tr('notifications') + '">' + svg('bell') + '</button>');
     tick();
 
     var current = null;
@@ -126,8 +127,8 @@
   // every clock shows the visitor's real time
   function tick() {
     var now = new Date();
-    var t = now.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
-    var d = now.toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    var t = now.toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' });
+    var d = now.toLocaleDateString(LOC, { day: '2-digit', month: '2-digit', year: 'numeric' });
     $$('.clock').forEach(function (c) { $('.t', c).textContent = t; $('.d', c).textContent = d; });
     var tc = $('#topclock'); if (tc) tc.textContent = t;
   }
@@ -150,13 +151,13 @@
   }
   function buildVolume(box) {
     var rows = [
-      { name: 'Generale', icon: { id: 'vol', c: 'linear-gradient(140deg,#ffffff55,#ffffff22)' }, v: 70, master: true },
-      { name: 'Musica', icon: APPS[2], v: 85 },
-      { name: 'Gioco', icon: APPS[6], v: 60 },
-      { name: 'Chat', icon: APPS[3], v: 45 }
+      { name: tr('v_master'), icon: { id: 'vol', c: 'linear-gradient(140deg,#ffffff55,#ffffff22)' }, v: 70, master: true },
+      { name: tr('a_music'), icon: APPS[2], v: 85 },
+      { name: tr('v_game'), icon: APPS[6], v: 60 },
+      { name: tr('a_chat'), icon: APPS[3], v: 45 }
     ];
     rows.forEach(function (r) {
-      var row = el('<div class="vrow">' + appIcon(r.icon) + '<div class="vtrack"><div class="vbar"><i class="lvl"></i><i class="val"></i></div><span class="vknob"></span><input type="range" min="0" max="100" aria-label="Volume ' + r.name + '"></div><output></output></div>');
+      var row = el('<div class="vrow">' + appIcon(r.icon) + '<div class="vtrack"><div class="vbar"><i class="lvl"></i><i class="val"></i></div><span class="vknob"></span><input type="range" min="0" max="100" aria-label="' + tr('volume') + ' ' + r.name + '"></div><output></output></div>');
       var inp = $('input', row), val = $('.val', row), knob = $('.vknob', row), out = $('output', row);
       r.lvl = $('.lvl', row);
       inp.value = r.v;
@@ -192,13 +193,13 @@
     closePop();
     pop.innerHTML = '';
     if (kind === 'start') {
-      var s = el('<div class="search">' + '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20"/></svg><input type="text" placeholder="Cerca un\'app" aria-label="Cerca"></div>');
+      var s = el('<div class="search">' + '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20"/></svg><input type="text" placeholder="' + tr('search_app') + '" aria-label="' + tr('search') + '"></div>');
       var tiles = el('<div class="tiles"></div>');
       pop.appendChild(s); pop.appendChild(tiles);
       buildStart(tiles, $('input', s));
       $$('.tile', tiles).forEach(function (t) { t.addEventListener('click', closePop); });
     } else {
-      pop.appendChild(el('<div class="card-head">Volume</div>'));
+      pop.appendChild(el('<div class="card-head">' + tr('volume') + '</div>'));
       popTick = setInterval(buildVolume(pop), 130);
     }
     pop.hidden = false;
@@ -265,11 +266,12 @@
   desk.addEventListener('pointerdown', stopAuto);
 
   // ------------------------------------------------------------------ STYLES
-  var STYLES = [['predefinito', 'Predefinito', 'aurora'], ['cristallo', 'Cristallo', 'tramonto'], ['smerigliato', 'Smerigliato', 'oceano'], ['notte', 'Notte', 'lime'],
-                ['aurora', 'Aurora', 'oceano'], ['rose', 'Rosé', 'aurora'], ['liquido', 'Liquido', 'tramonto'], ['invisibile', 'Invisibile', 'lime']];
+  var STYLES = [['predefinito', 'aurora'], ['cristallo', 'tramonto'], ['smerigliato', 'oceano'], ['notte', 'lime'],
+                ['aurora', 'oceano'], ['rose', 'aurora'], ['liquido', 'tramonto'], ['invisibile', 'lime']]
+    .map(function (s) { return [s[0], tr('st_' + s[0]), s[1]]; });
   var grid = $('#styles');
   STYLES.forEach(function (s) {
-    var t = el('<button type="button" class="stile" aria-label="Prova lo stile ' + s[1] + '"><span class="stile-name">' + s[1] + '</span>' +
+    var t = el('<button type="button" class="stile" aria-label="' + I.f('try_style', s[1]) + '"><span class="stile-name">' + s[1] + '</span>' +
       '<div class="desk" data-style="' + s[0] + '" data-wall="' + s[2] + '"><div class="wall"><i></i><i></i><i></i><i></i></div><div class="gb"><div class="pill"></div></div></div></button>');
     var p = $('.pill', t);
     p.innerHTML = '<span class="ib">' + svg('start') + '</span>' + APPS.slice(0, 5).map(function (a) { return '<span class="ib' + (a.run ? ' run' : '') + '">' + appIcon(a) + '</span>'; }).join('');
@@ -291,7 +293,7 @@
   // ------------------------------------------------------------------ CARDS: Start, volume, notifications
   var search = $('#start-search');
   var filter = buildStart($('#tiles'), search);
-  var typing = true, WORDS = ['fo', 'mu', 'gi', 'po'], wi = 0, tt = null;
+  var typing = true, WORDS = [5, 2, 6, 7].map(function (i) { return APPS[i].name.slice(0, 2).toLowerCase(); }), wi = 0, tt = null;
   function typeWord() {
     if (!typing) return;
     var w = WORDS[wi++ % WORDS.length], i = 0;
@@ -312,11 +314,11 @@
   whileVisible(cardsStage, function () { if (!vt) vt = setInterval(volTick, 130); }, function () { clearInterval(vt); vt = null; });
 
   var NOTES = [
-    { a: APPS[3], t: 'Chat', b: 'Stasera partita alle 21?' },
-    { a: APPS[7], t: 'Posta', b: 'La tua consegna arriva domani' },
-    { a: APPS[6], t: 'Giochi', b: 'Download completato' },
-    { a: APPS[0], t: 'File', b: 'Copia terminata: 12 foto' },
-    { a: APPS[2], t: 'Musica', b: 'Nuovo brano nella tua playlist' }
+    { a: APPS[3], t: APPS[3].name, b: tr('no_chat') },
+    { a: APPS[7], t: APPS[7].name, b: tr('no_mail') },
+    { a: APPS[6], t: APPS[6].name, b: tr('no_game') },
+    { a: APPS[0], t: APPS[0].name, b: tr('no_files') },
+    { a: APPS[2], t: APPS[2].name, b: tr('no_music') }
   ];
   var notes = $('#notes'), ni = 0, nt = null;
   function addNote() {
@@ -412,12 +414,12 @@
     $('.badge', card).hidden = false;
     card.parentNode.insertBefore(card, card.parentNode.firstElementChild);
     var h = $('#hero-dl'); h.href = card.href;
-    $('span', h).textContent = 'Scarica per Windows ' + which;
-    $('#os-line').textContent = 'Questo PC ha Windows ' + which + '.';
+    $('span', h).textContent = I.f('dl_for', which);
+    $('#os-line').textContent = I.f('os_this', which);
   }
   var ua = navigator.userAgent || '';
   if (!/Windows NT/.test(ua)) {
-    if (/Mac|iPhone|iPad|Android|Linux/.test(ua)) $('#os-line').textContent = 'Per Windows 10 e 11: aprila dal PC per scaricarla.';
+    if (/Mac|iPhone|iPad|Android|Linux/.test(ua)) $('#os-line').textContent = tr('os_other');
   } else if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
     navigator.userAgentData.getHighEntropyValues(['platformVersion']).then(function (v) {
       var major = parseInt(String(v.platformVersion || '0').split('.')[0], 10);
@@ -426,7 +428,7 @@
   }
 
   // ------------------------------------------------------------------ releases from GitHub
-  function day(s) { return new Date(s).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' }); }
+  function day(s) { return new Date(s).toLocaleDateString(LOC, { day: 'numeric', month: 'long', year: 'numeric' }); }
   fetch('https://api.github.com/repos/' + REPO + '/releases?per_page=3', { headers: { Accept: 'application/vnd.github+json' } })
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(function (list) {
@@ -434,7 +436,7 @@
       if (!list.length) return;
       var ver = list[0].tag_name.replace(/^v/i, '');
       $('#rel-ver').textContent = ver;
-      $('#hero-meta').textContent = 'Versione ' + ver + ' · Windows 10 · Windows 11';
+      $('#hero-meta').textContent = I.f('version', ver) + ' · Windows 10 · Windows 11';
       (list[0].assets || []).forEach(function (a) {
         $$('.meta[data-asset="' + a.name + '"]').forEach(function (m) { m.textContent = a.name + ' · ' + Math.round(a.size / 1048576) + ' MB'; });
       });
